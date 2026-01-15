@@ -1,0 +1,115 @@
+/* === General Body Style === */
+body {
+    font-family: "Comic Sans MS", Arial, sans-serif;
+    background-color: #f0f8ff;
+    color: #333;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+/* === Headings === */
+h1 {
+    color: #ff6600;
+    font-size: 36px;
+    margin-top: 20px;
+}
+
+h2 {
+    color: #0099cc;
+    font-size: 28px;
+    margin-top: 15px;
+}
+
+h3 {
+    color: #33cc33;
+    font-size: 22px;
+    margin-top: 10px;
+}
+
+/* === Buttons === */
+button {
+    background-color: #ffcc00;
+    border: none;
+    padding: 12px 24px;
+    font-size: 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    margin: 10px;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background-color: #ffaa00;
+    transform: scale(1.05);
+}
+
+/* === Links === */
+a {
+    text-decoration: none;
+    color: #ff6600;
+}
+
+a:hover {
+    color: #cc3300;
+}
+
+/* === Lists === */
+ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+li {
+    margin: 10px 0;
+    font-size: 20px;
+}
+
+/* === Cards / Subject Boxes === */
+.subject-card {
+    background-color: #fff4e6;
+    border-radius: 12px;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+    padding: 15px;
+    margin: 15px auto;
+    width: 80%;
+    text-align: left;
+}
+
+/* === Questions Style === */
+.question {
+    background-color: #e6f7ff;
+    padding: 10px;
+    border-radius: 10px;
+    margin: 8px 0;
+}
+
+.question p {
+    margin: 5px 0;
+}
+
+/* === Images / Icons === */
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+/* === Footer === */
+footer {
+    background-color: #0099cc;
+    color: #fff;
+    padding: 12px 0;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+}
+
+/* === Responsive Design for Smaller Screens === */
+@media (max-width: 600px) {
+    h1 { font-size: 28px; }
+    h2 { font-size: 22px; }
+    h3 { font-size: 18px; }
+    button { font-size: 16px; padding: 10px 20px; }
+    .subject-card { width: 95%; }
+}

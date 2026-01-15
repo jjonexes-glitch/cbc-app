@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - Grade {{ student.grade }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1, h2 { color: #333; }
+        .subject { margin-bottom: 30px; }
+        .question { margin-left: 20px; }
+        hr { border: 0; border-top: 1px solid #ccc; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Welcome, {{ student.name }}!</h1>
+    <h2>Grade {{ student.grade }} Subjects</h2>
+
+    {% set grade_data = cbc_topics[0][grade_key] %}
+
+    {% for subject, data in grade_data.items() %}
+        <div class="subject">
+            <h3>{{ subject | capitalize }}</h3>
+
+            {% for q in data.questions_and_answers %}
+                <div class="question">
+                    <p><strong>Q:</strong> {{ q.question }}</p>
+                    <p><strong>A:</strong> {{ q.answer }}</p>
+                </div>
+                <hr>
+            {% endfor %}
+        </div>
+    {% endfor %}
+</body>
+</html>

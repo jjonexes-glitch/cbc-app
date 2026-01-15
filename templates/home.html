@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Select Grade</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Select Your Grade</h1>
+    <ul>
+        {% for grade in grades %}
+        <li><a href="{{ url_for('lessons', grade_name=grade) }}">{{ grade|capitalize }}</a></li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
