@@ -1,24 +1,61 @@
-from flask import Flask, render_template
-from cbc_topics import cbc_topics
+from flask import Flask, render_template, request, redirect, url_for
 
 app = Flask(__name__)
 
-# Welcome page
-@app.route("/")
-def index():
-    return render_template("index.html")
+# Example CBC topics structure (make sure yours follows this format)
+cbc_topics = {
+    "Grade 1": {
+        "Math": {
+            "questions_and_answers": [
+                {"question": "2 + 2", "answer": "4"},
+                {"question": "5 - 3", "answer": "2"}
+            ]
+        },
+        "English": {
+            "questions_and_answers": [
+                {"question": "Opposite of hot?", "answer": "cold"}
+            ]
+        }
+    }
+}
 
-# Select grade page
-@app.route("/home")
-def home():
-    grades = list(cbc_topics.keys())
-    return render_template("home.html", grades=grades)
+@app.route('/quiz', methods=['POST'])
+def quiz():
+    grade = request.form.get('grade')
+    subject = request.form.get('subject')
 
-# Show lessons/questions for a grade
-@app.route("/lessons/<grade_name>")
-def lessons(grade_name):
-    topics = cbc_topics.get(grade_name, {})
-    return render_template("lesson.html", grade_name=grade_name, topics=topics)
+    # ✅ Defensive checks to avoid KeyErrors
+    if not grade or not subject:
+        return "Invalid submission. Grade and subject are required.", 400
 
-if __name__ == "__main__":
-    app.run(debug=True)
+    if grade not in cbc_topics or subject not in cbc_topics[grade]:
+        return "Invalid grade or subject.", 400
+
+    qa_list = cbc_topics[grade][subject].get('questions_and_answers', [])
+
+    score = 0
+    total = len(qa_list)
+    results = []
+
+    for i, qa in enumerate(qa_list):
+        # ✅ Default empty string prevents NoneType.strip() errors
+        student_answer = request.form.get(f'answer_{i}', "").strip().lower()
+        correct_answer = qa['answer'].strip().lower()
+        is_correct = student_answer == correct_answer
+        if is_correct:
+            score += 1
+        results.append({
+            'question': qa['question'],
+            'your_answer': student_answer,
+            'correct_answer': qa['answer'],
+            'is_correct': is_correct
+        })
+
+    return render_template(
+        'quiz_results.html',
+        grade=grade,
+        subject=subject,
+        results=results,
+        score=score,
+        total=total
+    )

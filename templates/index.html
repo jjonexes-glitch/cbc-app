@@ -1,33 +1,171 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Dashboard - Grade {{ student.grade }}</title>
+    <title>CBC Questions</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        h1, h2 { color: #333; }
-        .subject { margin-bottom: 30px; }
-        .question { margin-left: 20px; }
-        hr { border: 0; border-top: 1px solid #ccc; margin: 10px 0; }
+        body {
+            background-color: #e6f2eb; /* soft green background */
+        }
+        h1 {
+            color: #0f5132; /* dark green */
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .grade-header {
+            color: #0f5132;
+            margin-top: 20px;
+        }
+        .subject-header {
+            color: #14532d;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+        .question-card {
+            background-color: #ffffff;
+            border-left: 5px solid #198754; /* green stripe */
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .question-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+        .question-text {
+            color: black;
+            font-weight: 600;
+        }
+        .answer-text {
+            color: #0f5132;
+            font-weight: 500;
+            margin-top: 5px;
+            display: none; /* hidden by default */
+        }
+        .show-btn {
+            margin-top: 10px;
+        }
+        .form-label {
+            font-weight: 600;
+        }
+        select.form-select {
+            border: 2px solid #0f5132;
+        }
+        .container {
+            max-width: 900px;
+        }
     </style>
 </head>
-<body>
-    <h1>Welcome, {{ student.name }}!</h1>
-    <h2>Grade {{ student.grade }} Subjects</h2>
+<body class="p-4">
 
-    {% set grade_data = cbc_topics[0][grade_key] %}
+<div class="container">
+    <h1>CBC Questions</h1>
 
-    {% for subject, data in grade_data.items() %}
-        <div class="subject">
-            <h3>{{ subject | capitalize }}</h3>
-
-            {% for q in data.questions_and_answers %}
-                <div class="question">
-                    <p><strong>Q:</strong> {{ q.question }}</p>
-                    <p><strong>A:</strong> {{ q.answer }}</p>
-                </div>
-                <hr>
-            {% endfor %}
+    <!-- Grade & Subject Selection -->
+    <form method="get" action="/" class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label for="grade" class="form-label">Grade:</label>
+            <select name="grade" id="grade" class="form-select" onchange="this.form.submit()">
+                <option value="">All Grades</option>
+                {% for grade in cbc_topics.keys() %}
+                    <option value="{{ grade }}" {% if grade == selected_grade %}selected{% endif %}>
+                        {{ grade.replace("_", " ").title() }}
+                    </option>
+                {% endfor %}
+            </select>
         </div>
-    {% endfor %}
+        <div class="col-md-6">
+            <label for="subject" class="form-label">Subject:</label>
+            <select name="subject" id="subject" class="form-select" onchange="this.form.submit()">
+                <option value="">All Subjects</option>
+                {% for subject in subjects_for_grade %}
+                    <option value="{{ subject }}" {% if subject == selected_subject %}selected{% endif %}>
+                        {{ subject.replace("_", " ").title() }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+
+    <!-- Mode 1: Show Answer Mode -->
+    {% if not selected_grade or not selected_subject %}
+        {% for grade, subjects in cbc_topics.items() %}
+            {% if not selected_grade or selected_grade == grade %}
+                <h2 class="grade-header">{{ grade.replace("_", " ").title() }}</h2>
+                {% for subject, data in subjects.items() %}
+                    {% if not selected_subject or selected_subject == subject %}
+                        <h4 class="subject-header">{{ subject.replace("_", " ").title() }}</h4>
+                        {% for q in data.questions_and_answers %}
+                            <div class="question-card">
+                                <div class="question-text"><strong>Q:</strong> {{ q.question }}</div>
+                                <button class="btn btn-success btn-sm show-btn" onclick="toggleAnswer(this)">Show Answer</button>
+                                <div class="answer-text"><strong>A:</strong> {{ q.answer }}</div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <!-- Mode 2: Interactive Quiz Mode -->
+    {% if selected_grade and selected_subject %}
+        <h2 class="grade-header">{{ selected_grade.replace("_", " ").title() }}</h2>
+        <h4 class="subject-header">{{ selected_subject.replace("_", " ").title() }}</h4>
+
+        <form method="post" action="{{ url_for('quiz') }}">
+            <input type="hidden" name="grade" value="{{ selected_grade }}">
+            <input type="hidden" name="subject" value="{{ selected_subject }}">
+
+            <div id="quiz-container">
+                {% for q in cbc_topics[selected_grade][selected_subject].questions_and_answers %}
+                <div class="question-card quiz-question" {% if not loop.first %}style="display:none"{% endif %}>
+                    <div class="question-text"><strong>Q{{ loop.index }}:</strong> {{ q.question }}</div>
+                    <input type="text" class="form-control mt-2" name="answer_{{ loop.index0 }}" placeholder="Type your answer here" required>
+                    <button type="button" class="btn btn-success mt-2 next-btn">
+                        {% if loop.last %}Finish{% else %}Next{% endif %}
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </form>
+    {% endif %}
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function toggleAnswer(button) {
+        const answerDiv = button.nextElementSibling;
+        if (answerDiv.style.display === "none" || answerDiv.style.display === "") {
+            answerDiv.style.display = "block";
+            button.textContent = "Hide Answer";
+        } else {
+            answerDiv.style.display = "none";
+            button.textContent = "Show Answer";
+        }
+    }
+
+    // Quiz navigation logic
+    document.addEventListener("DOMContentLoaded", function() {
+        const nextButtons = document.querySelectorAll(".next-btn");
+        nextButtons.forEach((btn, index) => {
+            btn.addEventListener("click", function() {
+                const currentCard = btn.closest(".quiz-question");
+                const nextCard = currentCard.nextElementSibling;
+                if (nextCard && nextCard.classList.contains("quiz-question")) {
+                    currentCard.style.display = "none";
+                    nextCard.style.display = "block";
+                } else {
+                    // Submit the form when Finish is clicked
+                    btn.closest("form").submit();
+                }
+            });
+        });
+    });
+</script>
 </body>
 </html>

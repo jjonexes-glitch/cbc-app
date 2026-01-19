@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Questions for {{ subject }} ({{ grade }})</title>
+</head>
+<body>
+    <h2>Questions for {{ subject }} ({{ grade }})</h2>
+    <ul>
+        {% for item in questions %}
+            <li>
+                <strong>Q:</strong> {{ item.question }}<br>
+                <strong>A:</strong> {{ item.answer }}
+            </li>
+        {% endfor %}
+    </ul>
+    <a href="/subjects?grade={{ grade }}">Back to subjects</a>
+</body>
+</html>
