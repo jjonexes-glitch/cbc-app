@@ -1,18 +1,82 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Questions for {{ subject }} ({{ grade }})</title>
+    <title>{{ grade.replace('_',' ').title() }} - {{ subject.replace('_',' ').title() }} Quiz</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f0f8f0; }
+        h1 { text-align: center; margin-bottom: 30px; color: #0f5132; }
+        .question-card { background: #fff; border-left: 5px solid #198754; border-radius: 10px; padding: 20px; margin-bottom: 15px; }
+        .timer { font-size: 20px; color: #dc3545; font-weight: bold; text-align: right; }
+        .container { max-width: 700px; }
+    </style>
 </head>
-<body>
-    <h2>Questions for {{ subject }} ({{ grade }})</h2>
-    <ul>
-        {% for item in questions %}
-            <li>
-                <strong>Q:</strong> {{ item.question }}<br>
-                <strong>A:</strong> {{ item.answer }}
-            </li>
+<body class="p-4">
+<div class="container">
+    <h1>{{ grade.replace('_',' ').title() }} - {{ subject.replace('_',' ').title() }} Quiz</h1>
+
+    <div class="timer">Time Left: <span id="time">30</span>s</div>
+
+    <form id="quiz-form" method="post" action="{{ url_for('quiz') }}">
+        <input type="hidden" name="grade" value="{{ grade }}">
+        <input type="hidden" name="subject" value="{{ subject }}">
+
+        {% for q in questions %}
+        <div class="question-card quiz-question" style="display:none;">
+            <p><strong>Q{{ loop.index }}:</strong> {{ q.question }}</p>
+            <input type="text" class="form-control mb-2" name="answer_{{ loop.index0 }}" placeholder="Type your answer here">
+            <button type="button" class="btn btn-success next-btn">Next</button>
+        </div>
         {% endfor %}
-    </ul>
-    <a href="/subjects?grade={{ grade }}">Back to subjects</a>
+    </form>
+</div>
+
+<script>
+const questions = document.querySelectorAll('.quiz-question');
+let current = 0;
+const timePerQuestion = 30;
+let timer;
+
+function startTimer() {
+    let timeLeft = timePerQuestion;
+    document.getElementById('time').textContent = timeLeft;
+
+    timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('time').textContent = timeLeft;
+        if(timeLeft <= 0){
+            clearInterval(timer);
+            goNext();
+        }
+    }, 1000);
+}
+
+function goNext() {
+    const answerInput = questions[current].querySelector('input');
+    if(!answerInput.value) answerInput.value = "No answer";
+
+    questions[current].style.display = 'none';
+    current++;
+    if(current < questions.length){
+        questions[current].style.display = 'block';
+        startTimer();
+    } else {
+        document.getElementById('quiz-form').submit();
+    }
+}
+
+// Initialize first question
+questions[current].style.display = 'block';
+startTimer();
+
+// Next button click
+questions.forEach(q=>{
+    const btn = q.querySelector('.next-btn');
+    btn.addEventListener('click', ()=>{
+        clearInterval(timer);
+        goNext();
+    });
+});
+</script>
 </body>
 </html>
